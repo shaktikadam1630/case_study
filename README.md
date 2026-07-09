@@ -1,40 +1,134 @@
 # Mini ERP + CRM Operations Portal
 
-Full-stack case study project for a wholesale/distribution workflow.
+A full-stack ERP + CRM application developed for managing customers, products, inventory, and sales challans for wholesale/distribution businesses.
 
-## Stack
-- Backend: Node.js, TypeScript, Express.js, MySQL
-- Frontend: React, TypeScript, Vite
-- Auth: JWT with role-based access
-- Deployment: suitable for Render/Railway/Netlify/Vercel and AWS later
+---
+
+## Tech Stack
+
+* **Frontend:** React, TypeScript, Vite
+* **Backend:** Node.js, TypeScript, Express.js
+* **Database:** PostgreSQL
+* **Authentication:** JWT with Role-Based Access Control (RBAC)
+* **Deployment:** Docker, Docker Compose, AWS EC2
+
+---
 
 ## Features
-- Login with Admin, Sales, Warehouse, Accounts roles
-- Customer CRM management with follow-ups
-- Product and inventory management with stock movement log
-- Sales challans with draft/confirmed/cancelled flow
-- Validation, search, pagination, and clean REST APIs
 
-## Local Setup
-1. Install dependencies: `npm install`
-2. Start MySQL using Docker: `docker compose up -d`
-3. Copy env files from `apps/backend/.env.example` and `apps/frontend/.env.example`
-4. Run backend and frontend in separate terminals using workspace scripts
-5. Backend defaults to port `5000` and reads either `DATABASE_URL` or the `DB_*` variables
+* Secure login with JWT authentication
+* Role-based access (Admin, Sales, Warehouse, Accounts)
+* Customer CRM management
+* Product and inventory management
+* Stock movement tracking
+* Sales challan management (Draft, Confirmed, Cancelled)
+* Search, validation, and pagination
+* RESTful APIs
 
-## Docker Production Run
-1. Build and start the full stack: `docker compose -f docker-compose.prod.yml up --build`
-2. Open the frontend at `http://localhost:8080`
-3. The backend API will be available at `http://localhost:5000`
+---
 
-## Deployment Notes
-- Backend can run on Render, Railway, or Fly.io
-- Frontend can run on Vercel or Netlify
-- Database can run on Supabase, Neon, or Render MySQL-compatible hosting if available
-- AWS is optional as a bonus; document any final deployment choice in `docs/deployment.md`
-- The provided Dockerfiles and `docker-compose.prod.yml` can also be used for container-based deployment
+## Architecture
+
+The application follows a three-tier architecture:
+
+**React Frontend → Express.js Backend → PostgreSQL Database**
+
+The frontend communicates with the backend using REST APIs. The backend handles authentication, business logic, and database operations, while PostgreSQL stores all application data. Docker Compose manages all services.
+
+---
+
+## Server Setup
+
+The application is deployed on an **AWS EC2 (Ubuntu)** instance using **Docker Compose**.
+
+Server configuration:
+
+* Ubuntu EC2 instance
+* Docker installed
+* Docker Compose installed
+* Git installed
+
+AWS Security Group allows the following inbound ports:
+
+* **22** – SSH
+* **8080** – Frontend
+* **5000** – Backend API
+
+---
+
+## Environment Variables
+
+Environment variables are stored in separate `.env` files and are not hardcoded into the application.
+
+### Backend (`apps/backend/.env`)
+
+```env
+PORT=5000
+DATABASE_URL=postgres://erp_user:erp_pass@postgres:5432/erp_crm
+JWT_SECRET=your_secret_key
+CORS_ORIGIN=http://<EC2_PUBLIC_IP>:8080
+```
+
+### Frontend (`apps/frontend/.env`)
+
+```env
+VITE_API_BASE_URL=http://<EC2_PUBLIC_IP>:5000/api
+```
+
+---
+
+## Running the Project Locally
+
+1. Clone the repository.
+2. Install dependencies.
+
+```bash
+npm install
+```
+
+3. Create `.env` files from `.env.example`.
+4. Start the database.
+
+```bash
+docker compose up -d
+```
+
+5. Start the application.
+
+```bash
+npm run dev
+```
+
+Application URLs:
+
+* Frontend: `http://localhost:5173`
+* Backend: `http://localhost:5000/api`
+
+---
+
+## Deploying the Project
+
+1. Launch an Ubuntu EC2 instance.
+2. Install Docker and Docker Compose.
+3. Clone the repository.
+4. Configure the `.env` files.
+5. Start the application.
+
+```bash
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
+Application URLs:
+
+* Frontend: `http://<EC2_PUBLIC_IP>:8080`
+* Backend: `http://<EC2_PUBLIC_IP>:5000/api`
+
+---
 
 ## Assumptions
-- MySQL is used for persistence.
-- JWT auth is sufficient for the first round assignment.
-- Challans store product snapshots to preserve historical accuracy.
+
+* PostgreSQL is used as the primary database.
+* Docker Compose manages all application services.
+* JWT provides secure authentication and role-based authorization.
+* Environment variables are configured before deployment.
+* Sales challans store product snapshots to preserve historical records.
