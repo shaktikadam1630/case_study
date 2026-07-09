@@ -1,0 +1,46 @@
+name: Build & Deploy to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PROJECT_NAME: mini-erp-crm
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Application
+        uses: appleboy/ssh-action@v1.0.3
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_PRIVATE_KEY }}
+          port: 22
+
+          script: |
+            cd /home/ubuntu/mini-erp-crm
+
+            echo "Pulling latest code..."
+            git pull origin main
+
+            echo "Stopping old containers..."
+            docker compose -f docker-compose.prod.yml down
+
+            echo "Building latest images..."
+            docker compose -f docker-compose.prod.yml build --no-cache
+
+            echo "Starting containers..."
+            docker compose -f docker-compose.prod.yml up -d
+
+            echo "Cleaning unused images..."
+            docker image prune -af
+
+            echo "Deployment Completed Successfully"
