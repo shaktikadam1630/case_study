@@ -1,64 +1,109 @@
 # Mini ERP + CRM Operations Portal
 
-A full-stack ERP + CRM application developed for managing customers, products, inventory, and sales challans for wholesale/distribution businesses.
+A full-stack ERP + CRM application built for wholesale and distribution businesses. The application enables secure management of customers, products, inventory, and sales challans through a role-based system and RESTful APIs.
 
 ---
 
-## Tech Stack
+# Tech Stack
 
 * **Frontend:** React, TypeScript, Vite
-* **Backend:** Node.js, TypeScript, Express.js
+* **Backend:** Node.js, Express.js, TypeScript
 * **Database:** PostgreSQL
-* **Authentication:** JWT with Role-Based Access Control (RBAC)
-* **Deployment:** Docker, Docker Compose, AWS EC2
+* **Authentication:** JWT (Role-Based Access Control)
+* **Containerization:** Docker, Docker Compose
+* **Deployment:** AWS EC2 (Ubuntu)
 
 ---
 
-## Features
+# Features
 
-* Secure login with JWT authentication
+* JWT-based authentication
 * Role-based access (Admin, Sales, Warehouse, Accounts)
-* Customer CRM management
-* Product and inventory management
-* Stock movement tracking
-* Sales challan management (Draft, Confirmed, Cancelled)
+* Customer CRM management with follow-up tracking
+* Product management
+* Inventory and stock movement tracking
+* Sales Challan management (Draft, Confirmed, Cancelled)
 * Search, validation, and pagination
-* RESTful APIs
+* RESTful API architecture
+* Dockerized deployment
 
 ---
 
-## Architecture
+# Architecture
 
-The application follows a three-tier architecture:
+The application follows a standard three-tier architecture.
 
-**React Frontend → Express.js Backend → PostgreSQL Database**
+```text
+React Frontend
+      │
+ REST API (HTTP)
+      │
+Node.js + Express
+      │
+ PostgreSQL
+```
 
-The frontend communicates with the backend using REST APIs. The backend handles authentication, business logic, and database operations, while PostgreSQL stores all application data. Docker Compose manages all services.
+### Overview
 
----
-
-## Server Setup
-
-The application is deployed on an **AWS EC2 (Ubuntu)** instance using **Docker Compose**.
-
-Server configuration:
-
-* Ubuntu EC2 instance
-* Docker installed
-* Docker Compose installed
-* Git installed
-
-AWS Security Group allows the following inbound ports:
-
-* **22** – SSH
-* **8080** – Frontend
-* **5000** – Backend API
+* The **React** frontend provides the user interface.
+* The **Express.js** backend handles authentication, business logic, validation, and API requests.
+* **PostgreSQL** stores all application data.
+* **Docker Compose** manages the frontend, backend, and database services.
 
 ---
 
-## Environment Variables
+# Project Structure
 
-Environment variables are stored in separate `.env` files and are not hardcoded into the application.
+```text
+.
+├── apps
+│   ├── backend
+│   └── frontend
+├── docker-compose.yml
+├── docker-compose.prod.yml
+├── openapi.json
+└── README.md
+```
+
+---
+
+# Prerequisites
+
+Before running the project, ensure the following are installed:
+
+* Node.js (v18 or later)
+* Docker
+* Docker Compose
+* Git
+
+---
+
+# Server Setup
+
+The production application is deployed on an **AWS EC2 (Ubuntu)** instance.
+
+### Server Configuration
+
+* Ubuntu EC2 Instance
+* Docker Engine
+* Docker Compose
+* Git
+
+### AWS Security Group
+
+Allow the following inbound ports:
+
+| Port | Purpose     |
+| ---- | ----------- |
+| 22   | SSH         |
+| 8080 | Frontend    |
+| 5000 | Backend API |
+
+---
+
+# Environment Variables
+
+Configuration is managed through environment variables. Sensitive information such as database credentials and JWT secrets is stored in `.env` files and is not committed to the repository.
 
 ### Backend (`apps/backend/.env`)
 
@@ -77,58 +122,141 @@ VITE_API_BASE_URL=http://<EC2_PUBLIC_IP>:5000/api
 
 ---
 
-## Running the Project Locally
+# Running the Project Locally
 
-1. Clone the repository.
-2. Install dependencies.
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd <project-directory>
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-3. Create `.env` files from `.env.example`.
-4. Start the database.
+### 3. Configure Environment Variables
+
+Copy the example environment files.
+
+```text
+apps/backend/.env.example  →  apps/backend/.env
+apps/frontend/.env.example →  apps/frontend/.env
+```
+
+### 4. Start the Database
 
 ```bash
 docker compose up -d
 ```
 
-5. Start the application.
+### 5. Start the Application
 
 ```bash
 npm run dev
 ```
 
-Application URLs:
+### Local URLs
 
-* Frontend: `http://localhost:5173`
-* Backend: `http://localhost:5000/api`
+* **Frontend:** http://localhost:5173
+* **Backend API:** http://localhost:5000/api
 
 ---
 
-## Deploying the Project
+# Deploying to AWS EC2
 
-1. Launch an Ubuntu EC2 instance.
-2. Install Docker and Docker Compose.
-3. Clone the repository.
-4. Configure the `.env` files.
-5. Start the application.
+### 1. Launch an Ubuntu EC2 Instance
+
+Create an EC2 instance and configure the Security Group to allow ports **22**, **8080**, and **5000**.
+
+### 2. Install Docker
+
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose-v2 git -y
+sudo systemctl enable docker
+sudo systemctl start docker
+```
+
+### 3. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd <project-directory>
+```
+
+### 4. Configure Environment Variables
+
+Update the backend and frontend `.env` files with the production configuration.
+
+### 5. Build and Run the Application
 
 ```bash
 docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-Application URLs:
+### 6. Verify Running Containers
 
-* Frontend: `http://<EC2_PUBLIC_IP>:8080`
-* Backend: `http://<EC2_PUBLIC_IP>:5000/api`
+```bash
+docker ps
+```
+
+### Production URLs
+
+* **Frontend:** `http://<EC2_PUBLIC_IP>:8080`
+* **Backend API:** `http://<EC2_PUBLIC_IP>:5000/api`
 
 ---
 
-## Assumptions
+# API Documentation
+
+The API documentation is provided using the **OpenAPI 3.0 (Swagger)** specification.
+
+* **OpenAPI Specification:** `openapi.json`
+* **Authentication:** JWT Bearer Token
+* Includes endpoint details, request/response schemas, and API examples.
+
+---
+
+# Useful Docker Commands
+
+Start services
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Stop services
+
+```bash
+docker compose -f docker-compose.prod.yml down
+```
+
+View logs
+
+```bash
+docker compose logs -f
+```
+
+List running containers
+
+```bash
+docker ps
+```
+
+---
+
+# Assumptions
 
 * PostgreSQL is used as the primary database.
 * Docker Compose manages all application services.
-* JWT provides secure authentication and role-based authorization.
-* Environment variables are configured before deployment.
-* Sales challans store product snapshots to preserve historical records.
+* JWT is used for authentication and role-based authorization.
+* Environment variables are configured before running the application.
+* Product snapshots are stored with sales challans to preserve historical accuracy.
+
+---
+
+
+
